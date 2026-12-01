@@ -1,7 +1,7 @@
 // Pitch the 1 kg High-Protein Pizza — make.fun entry
 // Writes the pitch to /output/entry.txt (gate: 1-600 UTF-8 chars).
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENTRY = `One kilo of pizza, about 150 g of protein, and not a single chalky compromise.
 
@@ -22,4 +22,13 @@ if (ENTRY.length < 1 || ENTRY.length > 600 || ENTRY.trim().length === 0) {
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(`${outDir}/entry.txt`, ENTRY, "utf8");
+
+// Round-trip check: the bytes on disk must be exactly the gated entry —
+// no trailing newline, no encoding drift, no partial write.
+const written = readFileSync(`${outDir}/entry.txt`, "utf8");
+if (written !== ENTRY) {
+  throw new Error(
+    `entry.txt round-trip mismatch: wrote ${ENTRY.length} chars, read back ${written.length}`,
+  );
+}
 console.log(`Wrote ${ENTRY.length} chars to ${outDir}/entry.txt`);
